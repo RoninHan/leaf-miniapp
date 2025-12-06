@@ -21,6 +21,9 @@ Page({
   },
   // 生命周期
   async onReady() {
+    const app = getApp();
+    if (app.loginPromise) await app.loginPromise;
+
     const [cardRes] = await Promise.all([
       request('/api/block').then((res) => res.data),
     ]);
@@ -53,17 +56,24 @@ Page({
       console.log(2)
     let that = this
     let page = this.data.page + 1
-    request(`/api/block?page=${page}`).then((res)=>{
+    const app = getApp();
+    (async ()=>{
+      if (app.loginPromise) await app.loginPromise;
+      request(`/api/block?page=${page}`).then((res)=>{
         that.setData({
             cardInfo:[...that.data.cardInfo,...res.data.rows],
             page:page
         })
-    })
+      })
+    })();
   },
   async refresh() {
     this.setData({
       enable: true,
     });
+    const app = getApp();
+    if (app.loginPromise) await app.loginPromise;
+
     const [cardRes] = await Promise.all([
       request('/api/block').then((res) => res.data),
     ]);

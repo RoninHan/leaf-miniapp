@@ -1,6 +1,7 @@
 // app.js
 import config from './config';
 import Mock from './mock/index';
+import request from '~/api/request';
 import createBus from './utils/eventBus';
 import { connectSocket, fetchUnreadNum } from './mock/chat';
 
@@ -9,7 +10,31 @@ if (config.isMock) {
 }
 
 App({
-  onLaunch() {
+  async onLaunch() {
+    console.log('App Launch');
+    const loginAsync = () =>
+      new Promise((resolve, reject) => {
+        wx.login({
+          success: (res) => resolve(res),
+          fail: (err) => reject(err),
+        });
+      });
+
+    // Expose a promise on the App instance so pages can await login completion
+    this.loginPromise = (async () => {
+      try {
+        const res = await loginAsync();
+        if (res.code) {
+          const data = await request('/api/login', 'post', { js_code: res.code });
+          await wx.setStorageSync('access_token', data.data.token);
+        } else {
+          console.log('登录失败！' + (res.errMsg || 'no code'));
+        }
+      } catch (err) {
+        console.error('login error', err);
+      }
+    })();
+
     const updateManager = wx.getUpdateManager();
 
     updateManager.onCheckForUpdate((res) => {

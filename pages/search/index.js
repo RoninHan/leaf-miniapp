@@ -16,7 +16,15 @@ Page({
   deleteType: 0,
   deleteIndex: '',
 
-  onShow() {
+  async onShow() {
+    const app = getApp();
+    if (app.loginPromise) {
+      try {
+        await app.loginPromise;
+      } catch (err) {
+        console.error('app loginPromise error in search page', err);
+      }
+    }
     this.queryHistory();
     this.queryPopular();
   },

@@ -52,24 +52,12 @@
     "disableSWC": true
   },
   "compileType": "miniprogram",
-  "libVersion": "3.7.8",
+  "libVersion": "3.10.1",
   "appid": "wxf17c75a716ce6ede",
   "projectname": "miniprogram-starter",
   "condition": {
     "miniprogram": {
       "list": [
-        {
-          "name": "login",
-          "pathName": "pages/login/login",
-          "query": "",
-          "scene": null
-        },
-        {
-          "name": "loginCode",
-          "pathName": "pages/loginCode/loginCode",
-          "query": "",
-          "scene": null
-        },
         {
           "name": "my",
           "pathName": "pages/my/index",

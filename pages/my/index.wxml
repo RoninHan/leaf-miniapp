@@ -18,13 +18,13 @@
       </t-cell>
       <t-cell
         wx:if="{{!isLoad}}"
-        title="请先登录/注册"
+        title="微信一键登录"
         bordered="{{false}}"
         t-class-title="cell-class-title"
         t-class-center="cell-class-center"
         bindtap="onLogin"
       >
-        <t-avatar slot="left-icon" icon="user" size="128rpx" />
+        <t-avatar slot="left-icon" icon="logo-wechat-stroke" size="128rpx" />
       </t-cell>
     </t-cell-group>
     <!-- <t-divider t-class="divider-class" />

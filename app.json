@@ -20,16 +20,6 @@
       "pages": ["index"]
     },
     {
-      "root": "pages/login",
-      "name": "login",
-      "pages": ["login"]
-    },
-    {
-      "root": "pages/loginCode",
-      "name": "loginCode",
-      "pages": ["loginCode"]
-    },
-    {
       "root": "pages/dataCenter",
       "name": "dataCenter",
       "pages": ["index"]

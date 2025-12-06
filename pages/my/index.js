@@ -6,92 +6,59 @@ Page({
 
     data: {
         isLoad: false,
-        service: [],
         personalInfo: {},
-        gridList: [{
-                name: '全部发布',
-                icon: 'root-list',
-                type: 'all',
-                url: '',
-            },
-            {
-                name: '审核中',
-                icon: 'search',
-                type: 'progress',
-                url: '',
-            },
-            {
-                name: '已发布',
-                icon: 'upload',
-                type: 'published',
-                url: '',
-            },
-            {
-                name: '草稿箱',
-                icon: 'file-copy',
-                type: 'draft',
-                url: '',
-            },
-        ],
-
-        settingList: [
-            //   { name: '联系客服', icon: 'service', type: 'service' },
-            //   { name: '设置', icon: 'setting', type: 'setting', url: '/pages/setting/index' },
-        ],
+        // 预留设置入口，后续需要时再补充
+        settingList: [],
     },
 
-    onLoad() {
-        this.getServiceList();
-    },
+    onLoad() {},
 
     async onShow() {
-        const Token = wx.getStorageSync('access_token');
-        // const personalInfo = await this.getPersonalInfo();
+        const app = getApp();
 
-        if (Token) {
-            this.setData({
-                isLoad: true,
-                // personalInfo,
-            });
+        // 等待全局登录流程完成，确保 token 已写入本地
+        if (app.loginPromise) {
+            try {
+                await app.loginPromise;
+            } catch (err) {
+                console.error('app loginPromise error', err);
+            }
+        }
+
+        const token = wx.getStorageSync('access_token');
+
+        if (token) {
+            this.setData({ isLoad: true });
+        } else {
+            this.setData({ isLoad: false });
         }
     },
 
-    getServiceList() {
-        request('/api/getServiceList').then((res) => {
-            const {
-                service
-            } = res.data.data;
-            this.setData({
-                service
-            });
-        });
-    },
-
-    async getPersonalInfo() {
-        const info = await request('/api/genPersonalInfo').then((res) => res.data.data);
-        return info;
-    },
-
-    onLogin(e) {
-        // wx.navigateTo({
-        //   url: '/pages/login/login',
-        // });
+    async onLogin() {
+        const that = this;
         wx.login({
-            success: (res) => {
+            async success(res) {
                 if (res.code) {
-                    //发起网络请求
-                    request("/api/login","post",{
-                        js_code:res.code
-                    }).then(async (data)=>{
-                        console.log(data)
+                    try {
+                        const data = await request('/api/login', 'post', {
+                            js_code: res.code,
+                        });
                         await wx.setStorageSync('access_token', data.data.token);
-                        
-                    })
+                        that.setData({ isLoad: true });
+                    } catch (err) {
+                        console.error('manual login error', err);
+                        that.onShowToast('#t-toast', err.message || '登录失败，请稍后重试');
+                    }
                 } else {
-                    console.log('登录失败！' + res.errMsg)
+                    console.log('登录失败！' + res.errMsg);
+                    that.onShowToast('#t-toast', '登录失败，请稍后重试');
                 }
             },
-        })
+            fail(err) {
+                console.error('wx.login 调用失败', err);
+                that.onShowToast('#t-toast', '无法发起登录，请检查网络后重试');
+            },
+        });
     },
 
     onNavigateTo() {

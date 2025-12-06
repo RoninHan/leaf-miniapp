@@ -42,7 +42,15 @@ Page({
     },
   },
 
-  onLoad() {
+  async onLoad() {
+    const app = getApp();
+    if (app.loginPromise) {
+      try {
+        await app.loginPromise;
+      } catch (err) {
+        console.error('app loginPromise error in info-edit page', err);
+      }
+    }
     this.initAreaData();
     this.getPersonalInfo();
   },
