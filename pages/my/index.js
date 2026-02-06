@@ -29,9 +29,26 @@ Page({
 
         if (token) {
             this.setData({ isLoad: true });
+            this.init();
         } else {
             this.setData({ isLoad: false });
         }
+    },
+
+    init() {
+        request('/api/genPersonalInfo').then((res) => {
+            const userInfo = wx.getStorageSync('userInfo');
+            const personalInfo = res.data;
+            if (userInfo) {
+                if (userInfo.avatarUrl) {
+                    personalInfo.image = userInfo.avatarUrl;
+                }
+                if (userInfo.nickName) {
+                    personalInfo.name = userInfo.nickName;
+                }
+            }
+            this.setData({ personalInfo });
+        });
     },
 
     async onLogin() {
@@ -45,6 +62,7 @@ Page({
                         });
                         await wx.setStorageSync('access_token', data.data.token);
                         that.setData({ isLoad: true });
+                        that.init();
                     } catch (err) {
                         console.error('manual login error', err);
                         that.onShowToast('#t-toast', err.message || '登录失败，请稍后重试');
@@ -59,6 +77,26 @@ Page({
                 that.onShowToast('#t-toast', '无法发起登录，请检查网络后重试');
             },
         });
+    },
+
+    onChooseAvatar(e) {
+        const { avatarUrl } = e.detail;
+        this.setData({
+            'personalInfo.image': avatarUrl,
+        });
+        const userInfo = wx.getStorageSync('userInfo') || {};
+        userInfo.avatarUrl = avatarUrl;
+        wx.setStorageSync('userInfo', userInfo);
+    },
+
+    onInputNickname(e) {
+        const { value } = e.detail;
+        this.setData({
+            'personalInfo.name': value,
+        });
+        const userInfo = wx.getStorageSync('userInfo') || {};
+        userInfo.nickName = value;
+        wx.setStorageSync('userInfo', userInfo);
     },
 
     onNavigateTo() {

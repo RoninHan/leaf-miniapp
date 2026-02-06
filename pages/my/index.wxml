@@ -6,9 +6,18 @@
   <view class="my-info">
     <t-cell-group>
       <t-cell wx:if="{{isLoad}}" bordered="{{false}}">
-        <t-avatar image="{{personalInfo.image}}" slot="left-icon" size="large" />
+        <button class="avatar-wrapper" open-type="chooseAvatar" bind:chooseavatar="onChooseAvatar" slot="left-icon">
+            <t-avatar image="{{personalInfo.image}}" size="large" />
+        </button>
         <view class="my-info__person" slot="description">
-          <view class="name">{{personalInfo.name}}</view>
+          <input 
+            type="nickname" 
+            class="name" 
+            value="{{personalInfo.name}}" 
+            placeholder="请输入昵称" 
+            placeholder-class="name-placeholder" 
+            bind:change="onInputNickname" 
+          />
           <view class="tags">
             <t-tag class="tag" variant="light" icon="discount">{{personalInfo.star}}</t-tag>
             <t-tag class="tag" variant="light" icon="location">{{personalInfo.city}}</t-tag>

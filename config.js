@@ -1,4 +1,4 @@
 export default {
   isMock: false,
-  baseUrl: 'http://localhost:3001',
+  baseUrl: 'https://www.alwaysalways.top',
 };
