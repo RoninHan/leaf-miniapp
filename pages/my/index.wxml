@@ -5,25 +5,15 @@
   <nav title-text="我的" />
   <view class="my-info">
     <t-cell-group>
-      <t-cell wx:if="{{isLoad}}" bordered="{{false}}">
-        <button class="avatar-wrapper" open-type="chooseAvatar" bind:chooseavatar="onChooseAvatar" slot="left-icon">
-            <t-avatar image="{{personalInfo.image}}" size="large" />
-        </button>
+      <t-cell wx:if="{{isLoad}}" bordered="{{false}}" hover arrow bindtap="onNavigateTo">
+        <t-avatar image="{{personalInfo.image}}" size="large" slot="left-icon" />
         <view class="my-info__person" slot="description">
-          <input 
-            type="nickname" 
-            class="name" 
-            value="{{personalInfo.name}}" 
-            placeholder="请输入昵称" 
-            placeholder-class="name-placeholder" 
-            bind:change="onInputNickname" 
-          />
+          <view class="name">{{personalInfo.name || '微信用户'}}</view>
           <view class="tags">
             <t-tag class="tag" variant="light" icon="discount">{{personalInfo.star}}</t-tag>
             <t-tag class="tag" variant="light" icon="location">{{personalInfo.city}}</t-tag>
           </view>
         </view>
-        <t-icon slot="right-icon" name="edit" size="40rpx" color="#000000e6" bindtap="onNavigateTo" />
       </t-cell>
       <t-cell
         wx:if="{{!isLoad}}"

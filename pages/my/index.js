@@ -1,4 +1,5 @@
 import request from '~/api/request';
+import config from '~/config';
 import useToastBehavior from '~/behaviors/useToast';
 
 Page({
@@ -37,17 +38,14 @@ Page({
 
     init() {
         request('/api/genPersonalInfo').then((res) => {
-            const userInfo = wx.getStorageSync('userInfo');
-            const personalInfo = res.data;
-            if (userInfo) {
-                if (userInfo.avatarUrl) {
-                    personalInfo.image = userInfo.avatarUrl;
-                }
-                if (userInfo.nickName) {
-                    personalInfo.name = userInfo.nickName;
-                }
-            }
-            this.setData({ personalInfo });
+            console.log('genPersonalInfo response:', res);
+            const personalInfo = res.data;  // request 已经返回 res.data
+            console.log('personalInfo data:', personalInfo);
+            this.setData({ personalInfo }, () => {
+                console.log('personalInfo set to:', this.data.personalInfo);
+            });
+        }).catch((err) => {
+            console.error('Failed to get personal info:', err);
         });
     },
 
@@ -77,26 +75,6 @@ Page({
                 that.onShowToast('#t-toast', '无法发起登录，请检查网络后重试');
             },
         });
-    },
-
-    onChooseAvatar(e) {
-        const { avatarUrl } = e.detail;
-        this.setData({
-            'personalInfo.image': avatarUrl,
-        });
-        const userInfo = wx.getStorageSync('userInfo') || {};
-        userInfo.avatarUrl = avatarUrl;
-        wx.setStorageSync('userInfo', userInfo);
-    },
-
-    onInputNickname(e) {
-        const { value } = e.detail;
-        this.setData({
-            'personalInfo.name': value,
-        });
-        const userInfo = wx.getStorageSync('userInfo') || {};
-        userInfo.nickName = value;
-        wx.setStorageSync('userInfo', userInfo);
     },
 
     onNavigateTo() {
