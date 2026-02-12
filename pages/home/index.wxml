@@ -42,7 +42,7 @@
   </view>
 </view>
 
-<view class="home-release">
+<view class="home-release" wx:if="{{isPublisher}}">
   <t-button theme="primary" size="large" icon="add" shape="round" bindtap="goRelease">
     发布
   </t-button>

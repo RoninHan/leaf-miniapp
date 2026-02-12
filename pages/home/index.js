@@ -10,6 +10,7 @@ Page({
     enable: false,
     swiperList: [],
     cardInfo: [],
+    isPublisher: false,
     // 发布
     motto: 'Hello World',
     userInfo: {},
@@ -24,13 +25,15 @@ Page({
     const app = getApp();
     if (app.loginPromise) await app.loginPromise;
 
-    const [cardRes] = await Promise.all([
+    const [cardRes, personalRes] = await Promise.all([
       request('/api/block').then((res) => res.data),
+      request('/api/genPersonalInfo').then((res) => res.data).catch(() => null),
     ]);
     console.log(cardRes)
     this.setData({
       cardInfo: cardRes.rows,
       focusCardInfo: cardRes.rows.slice(0, 3),
+      isPublisher: !!(personalRes && personalRes.is_publisher),
     });
   },
   onLoad(option) {
